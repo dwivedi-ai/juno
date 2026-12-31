@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/mark.png" width="80" height="80" alt="Juno waveform logo">
+  <img src="docs/images/mark.png" width="80" height="80" alt="Juno logo">
 </p>
 <h1 align="center">Juno</h1>
 <p align="center"><strong>Talk to Claude Code or Codex from your Linux desktop.</strong></p>
@@ -7,8 +7,6 @@
 Start a call and speak naturally. Juno answers when you pause. Interrupt mid-sentence, type a correction, or open the live transcript to find an earlier answer. No wake word needed.
 
 ![Juno speaking during a call, with the live transcript and reply field open beside the animated voice dial](docs/images/conversation.png)
-
-*Interface preview with a sample conversation.*
 
 ## Quick start
 
