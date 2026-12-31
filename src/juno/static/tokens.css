@@ -1,0 +1,119 @@
+/* Inter is bundled under the SIL Open Font License. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/Inter-Variable.woff2") format("woff2");
+}
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --rail: #f7f8fa;
+  --wash: #f3f4f6;
+  --line: #e6e6eb;
+  --ink: #202127;
+  --subtle: #535666;
+  --muted: #696b75;
+  --green: #2eac79;
+  --err: #bf2633;
+  --accent: #5651dc;
+  --shadow: 0 2px 5px #11182806, 0 1px 2px #11182808;
+  --sans: Inter, system-ui, sans-serif;
+  --ease: 150ms ease;
+  font: 14px/1.5 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  background: var(--rail);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  background: none;
+  color: inherit;
+  min-width: 0;
+}
+button,
+select,
+input[type="range"],
+input[type="checkbox"] {
+  cursor: pointer;
+}
+button {
+  transition:
+    background-color var(--ease),
+    color var(--ease),
+    box-shadow var(--ease);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #7396d4;
+  outline-offset: 1px;
+}
+button:hover:not(:disabled) {
+  background-color: #1118270d;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: #b0b1b5;
+    --muted: #44474e;
+    --subtle: #242627;
+  }
+}

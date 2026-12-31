@@ -1,0 +1,8 @@
+Juno
+Copyright 2026 Juno contributors
+
+The embedded Claude adapter includes code from claude-adapter under the MIT
+License. See src/juno/intelligence/_claude/LICENSE.
+
+Inter and Geist are distributed under the SIL Open Font License 1.1.
+See src/juno/static/fonts/Inter-LICENSE.txt and src/juno/static/fonts/LICENSE.txt.

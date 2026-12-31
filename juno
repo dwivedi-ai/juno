@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+project="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+if [ -z "${JUNO_HOME:-}" ] && [ -d "$project/data/default" ]; then
+    export JUNO_HOME="$project/data/default"
+fi
+exec uv run --project "$project" --locked --no-dev juno "$@"

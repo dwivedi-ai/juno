@@ -1,0 +1,7 @@
+{
+  "neutral": {"temperature": 0.3},
+  "excited": {"temperature": 0.65},
+  "calm":    {"temperature": 0.25},
+  "serious": {"temperature": 0.2},
+  "amused":  {"temperature": 0.45}
+}

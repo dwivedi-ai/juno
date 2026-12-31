@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Juno · Voice assistant</title>
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/static/juno.svg" />
+    <link rel="preload" as="font" href="/static/fonts/Inter-Variable.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/tokens.css" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <link rel="stylesheet" href="/static/studio.css" />
+  </head>
+  <body>
+    <div class="app" id="app" data-state="idle" data-mood="neutral">
+      <div class="scrim" id="scrim"></div>
+      <aside id="sidebar" aria-label="Sessions and settings">
+        <div class="brand">
+          <img src="/static/juno.svg" alt="" width="32" height="34" />Juno
+          <button id="hide-side" class="icon" aria-label="Collapse sidebar">
+            <svg aria-hidden="true" class="i-panel"><use href="/static/icons.svg#panel" /></svg>
+          </button>
+        </div>
+        <button id="new-session">
+          <svg aria-hidden="true" class="i-plus"><use href="/static/icons.svg#plus" /></svg> New conversation
+          <kbd>⌘ N</kbd>
+        </button>
+        <label class="search"
+          ><svg aria-hidden="true" class="i-search"><use href="/static/icons.svg#search" /></svg
+          ><input
+            id="search"
+            type="search"
+            placeholder="Search"
+            aria-label="Search conversations"
+            autocomplete="off"
+          /><kbd>⌘ K</kbd></label
+        >
+        <div id="sessions"></div>
+        <nav>
+          <button id="mic-more" data-panel="audio">
+            <svg aria-hidden="true" class="i-tune"><use href="/static/icons.svg#tune" /></svg> Settings
+            <kbd>⌘ ,</kbd>
+          </button>
+        </nav>
+      </aside>
+      <div class="workspace" id="workspace">
+        <main class="stage" id="stage">
+          <header class="top">
+            <button class="icon" id="sidebar-toggle" aria-label="Show sidebar" aria-controls="sidebar">
+              <svg aria-hidden="true" class="i-panel"><use href="/static/icons.svg#panel" /></svg>
+            </button>
+            <button id="pick-agent" data-panel="agent" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use id="agent-icon" href="/static/icons.svg#codex" /></svg
+              ><strong id="summary-agent">Agent</strong><span id="summary-model"></span
+              ><svg aria-hidden="true" class="i-down"><use href="/static/icons.svg#down" /></svg>
+            </button>
+            <time id="timer" hidden>00:00</time>
+            <button
+              id="transcript-toggle"
+              aria-controls="transcript"
+              aria-label="Transcript"
+              aria-expanded="false"
+            >
+              <svg aria-hidden="true" class="i-chat"><use href="/static/icons.svg#chat" /></svg
+              ><span>Transcript</span>
+            </button>
+            <button
+              class="icon"
+              id="more"
+              aria-label="More options"
+              aria-expanded="false"
+              aria-controls="choices"
+            >
+              <svg aria-hidden="true" class="i-more"><use href="/static/icons.svg#more" /></svg>
+            </button>
+            <div id="choices" hidden>
+              <button data-panel="audio">
+                <svg aria-hidden="true" class="i-tune"><use href="/static/icons.svg#tune" /></svg> Audio
+                settings
+              </button>
+              <button data-panel="recognition">
+                <svg aria-hidden="true" class="i-models"><use href="/static/icons.svg#models" /></svg> Speech
+                models
+              </button>
+              <button data-panel="voice">
+                <svg aria-hidden="true" class="i-voices"><use href="/static/icons.svg#voices" /></svg> Voice
+                library
+              </button>
+              <button id="copy-menu">
+                <svg aria-hidden="true" class="i-copy"><use href="/static/icons.svg#copy" /></svg> Copy
+                transcript
+              </button>
+              <button id="new-menu">
+                <svg aria-hidden="true" class="i-plus"><use href="/static/icons.svg#plus" /></svg> New
+                conversation
+              </button>
+            </div>
+          </header>
+          <button id="setup-banner" hidden></button>
+          <div class="presence">
+            <div class="scope" aria-hidden="true"><canvas id="hud"></canvas></div>
+            <div id="empty">
+              <h1 id="greeting">Hello</h1>
+              <p>What’s on your mind?</p>
+            </div>
+            <div id="activity" hidden>
+              <div class="readout">
+                <div id="meter" aria-hidden="true"></div>
+                <span id="status-text" role="status">Ready</span>
+              </div>
+              <button id="caption" title="Open transcript"></button>
+            </div>
+          </div>
+          <div id="dock">
+            <form id="composer" autocomplete="off">
+              <label for="input" class="type-label" aria-label="Type a message"
+                ><svg aria-hidden="true" class="i-keyboard"><use href="/static/icons.svg#keyboard" /></svg
+              ></label>
+              <textarea
+                maxlength="16000"
+                id="input"
+                rows="1"
+                placeholder="Type a message…"
+                aria-label="Message Juno"
+                enterkeyhint="send"
+              ></textarea>
+              <button id="send" type="submit" aria-label="Send" disabled>
+                <svg aria-hidden="true" class="i-send"><use href="/static/icons.svg#send" /></svg
+                ><svg aria-hidden="true" class="i-stop"><use href="/static/icons.svg#stop" /></svg>
+              </button>
+            </form>
+            <div id="call-bar">
+              <button id="mic-toggle" aria-label="Mute microphone">
+                <svg aria-hidden="true" class="i-mic"><use href="/static/icons.svg#mic" /></svg
+                ><svg aria-hidden="true" class="i-muted"><use href="/static/icons.svg#muted" /></svg>
+              </button>
+              <button id="call">
+                <svg aria-hidden="true" class="i-mic"><use href="/static/icons.svg#mic" /></svg
+                ><svg aria-hidden="true" class="i-end"><use href="/static/icons.svg#end" /></svg
+                ><span id="call-label">Start call</span>
+              </button>
+              <button id="type-toggle" aria-label="Type a message" aria-pressed="false">
+                <svg aria-hidden="true" class="i-keyboard"><use href="/static/icons.svg#keyboard" /></svg>
+              </button>
+            </div>
+            <span id="interrupt" hidden>Speak to interrupt</span>
+          </div>
+        </main>
+        <section id="transcript" aria-label="Transcript" hidden>
+          <header>
+            <h2>Transcript</h2>
+            <button id="back-call" hidden></button
+            ><button id="copy-transcript" class="icon" aria-label="Copy transcript" title="Copy transcript">
+              <svg aria-hidden="true" class="i-copy"><use href="/static/icons.svg#copy" /></svg></button
+            ><button id="close-transcript" class="icon" aria-label="Close transcript">
+              <svg aria-hidden="true" class="i-close"><use href="/static/icons.svg#close" /></svg>
+            </button>
+          </header>
+          <label class="search"
+            ><svg aria-hidden="true" class="i-search"><use href="/static/icons.svg#search" /></svg
+            ><input
+              type="search"
+              id="search-transcript"
+              aria-label="Search transcript"
+              placeholder="Search transcript"
+          /></label>
+          <div id="scroll">
+            <ol id="log" aria-live="polite" aria-label="Conversation"></ol>
+            <p id="no-results"></p>
+          </div>
+          <form id="chat">
+            <textarea
+              id="reply"
+              rows="1"
+              maxlength="16000"
+              aria-label="Reply in chat"
+              placeholder="Message Juno"
+              enterkeyhint="send"
+            ></textarea
+            ><button id="chat-send" aria-label="Send message">
+              <svg aria-hidden="true" class="i-send"><use href="/static/icons.svg#send" /></svg
+              ><svg aria-hidden="true" class="i-stop"><use href="/static/icons.svg#stop" /></svg>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="studio" aria-labelledby="studio-title">
+      <header>
+        <h2 id="studio-title">Settings</h2>
+        <button class="icon" id="studio-close" aria-label="Close settings">
+          <svg aria-hidden="true" class="i-close"><use href="/static/icons.svg#close" /></svg>
+        </button>
+      </header>
+      <nav aria-label="Settings">
+        <button data-panel="audio">
+          <svg aria-hidden="true" class="i-voices"><use href="/static/icons.svg#voices" /></svg> Audio</button
+        ><button data-panel="recognition">
+          <svg aria-hidden="true" class="i-models"><use href="/static/icons.svg#models" /></svg> Speech models
+        </button>
+      </nav>
+      <div class="panes">
+        <section id="audio">
+          <p id="mic-note" role="status"></p>
+          <label class="field"
+            ><svg aria-hidden="true" class="i-mic"><use href="/static/icons.svg#mic" /></svg>
+            <strong>Microphone</strong
+            ><select id="mic-device">
+              <option value="">System default</option>
+            </select></label
+          >
+          <div class="field minor">
+            <span>Input level</span>
+            <div class="level-bar"><i id="mic-level"></i></div>
+          </div>
+          <label class="field minor"
+            ><span>Sensitivity</span
+            ><span class="gain"
+              ><input type="range" id="mic-gain" min="0.5" max="3" step="0.1" /><output
+                id="mic-gain-v"
+              ></output></span
+          ></label>
+          <label class="field divided"
+            ><svg aria-hidden="true" class="i-clock"><use href="/static/icons.svg#clock" /></svg>
+            <strong>Pause detection<small>How long Juno waits after you stop speaking</small></strong
+            ><select id="mic-pat">
+              <option value="0.6">Very short</option>
+              <option value="0.8">Short</option>
+              <option value="1">Adaptive</option>
+              <option value="1.3">Long</option>
+              <option value="1.6">Very long</option>
+            </select></label
+          >
+          <div class="field divided">
+            <svg aria-hidden="true" class="i-speaker"><use href="/static/icons.svg#speaker" /></svg>
+            <strong>Sound output</strong
+            ><select aria-label="Sound output" id="sound">
+              <option value="tab">This browser tab</option>
+              <option value="speakers">System speakers</option>
+            </select>
+          </div>
+          <button id="quick-preview">
+            <svg aria-hidden="true" class="i-play"><use href="/static/icons.svg#play" /></svg>
+            <span>Test sound</span>
+          </button>
+          <details>
+            <summary>More audio settings</summary>
+            <label class="field">
+              <span>Answer</span>
+              <select id="mic-mode">
+                <option value="all">Everything I say</option>
+                <option value="dictate">Dictate into the text box</option>
+              </select>
+            </label>
+            <p class="field-help" id="mic-mode-help"></p>
+            <div class="checks">
+              <label>
+                <input type="checkbox" id="mic-ns" />
+                Noise suppression
+              </label>
+              <label>
+                <input type="checkbox" id="mic-ec" />
+                Echo cancellation
+              </label>
+              <label>
+                <input type="checkbox" id="mic-agc" />
+                Auto gain
+              </label>
+              <label>
+                <input type="checkbox" id="mic-sounds" />
+                Chimes
+              </label>
+            </div>
+            <p class="mic-diag" id="mic-diag" title="What the ears last did with something they heard"></p>
+
+            <button class="secondary" data-panel="voice">Voice library</button>
+          </details>
+        </section>
+        <section id="voice" hidden>
+          <h3>Speech output</h3>
+          <label class="control">
+            Engine
+            <select id="provider"></select>
+          </label>
+          <label class="control">
+            Voice
+            <select id="voice-name"></select>
+          </label>
+          <div class="actions">
+            <button id="preview" class="secondary">Play sample</button>
+            <button id="erase" class="danger">Delete</button>
+            <button class="primary" id="apply-voice">Use voice</button>
+          </div>
+          <p id="voice-note"></p>
+          <form id="enroll">
+            <h3>Clone your voice</h3>
+            <p>
+              Use a clear recording of one speaker, with no music. Juno saves a voice profile locally and
+              discards the clip.
+            </p>
+            <label id="drop">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                stroke="currentColor"
+                stroke-width="1.6"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5" />
+              </svg>
+              <strong id="file-label">Drop a clip or browse files</strong>
+              <span>WAV, FLAC, MP3 or Ogg · 3–30 s · up to 16 MiB</span>
+              <input type="file" id="clip" accept=".wav,.mp3,.flac,.ogg" required />
+            </label>
+            <label class="control">
+              Voice name
+              <input
+                type="text"
+                id="new-name"
+                pattern="[a-z0-9][a-z0-9_\-]{0,39}"
+                maxlength="40"
+                placeholder="my-voice"
+                required
+              />
+            </label>
+            <label class="consent">
+              <input type="checkbox" id="permission" required />
+              This is my voice or I have permission to clone it.
+            </label>
+            <button class="primary" id="clone">Create voice</button>
+          </form>
+        </section>
+
+        <section id="recognition" hidden>
+          <h3>Speech recognition</h3>
+          <p>Choose a model to transcribe speech locally.</p>
+          <div id="models"></div>
+          <p id="installation"></p>
+        </section>
+        <section id="agent" hidden>
+          <div id="agent-list"></div>
+          <label class="control">Model<select id="model"></select></label>
+          <label class="control" id="custom-model-field" hidden
+            >Model ID<input id="custom-model" maxlength="120" autocomplete="off"
+          /></label>
+          <fieldset>
+            <legend>Reasoning effort</legend>
+            <div id="effort">
+              <button value="low">Low</button><button value="medium">Medium</button
+              ><button value="high">High</button>
+            </div>
+          </fieldset>
+          <details id="advanced-effort">
+            <summary>More options</summary>
+            <label class="control"
+              >All effort levels<select id="effort-level">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="xhigh">Extra high</option>
+                <option value="max">Max</option>
+              </select></label
+            >
+            <p id="agent-note"></p>
+          </details>
+          <button class="primary" id="apply-agent" hidden>Apply changes</button>
+        </section>
+      </div>
+      <output id="feedback" role="status" aria-live="polite"></output>
+    </dialog>
+    <script src="/static/hud.js"></script>
+    <script src="/static/mic.js"></script>
+    <script src="/static/sound.js"></script>
+    <script src="/static/sessions.js"></script>
+    <script src="/static/app.js"></script>
+    <script src="/static/studio.js"></script>
+  </body>
+</html>
